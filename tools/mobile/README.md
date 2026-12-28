@@ -28,7 +28,7 @@ Options: `--out` (default `.dist-36227-mobile`), `--deps` (default `.mobile-deps
 
 ## Output
 
-GitHub release assets are limited to 2 GiB. When a mobile module pak exceeds `--max-part-mib`, it is split into `...-MobileASTC-part1_101_P.pak`, `...-part2...` and so on; all parts belong in the same folder. The output directory contains the 2D parts, `Model-MobileASTC`, the five shared Universal packages, `mobile_build_report.json` and `SHA256SUMS-mobile.txt`.
+GitHub release assets are limited to 2 GiB. When a mobile module pak exceeds `--max-part-mib`, it is split into `...-MobileASTC-part1_101_P.pak`, `...-part2...` and so on; all parts belong in the same folder. The output directory contains the 2D parts, `Model-MobileASTC`, the five shared Universal packages, `mobile_build_report.json` and `SHA256SUMS-mobile.txt`. The 6x6 single-mip 2D package used for repacking the Android APK is separate: the 4x4 2D package would exceed the APK's 4 GiB ZIP32 limit, while 2D textures are single-mip anyway.
 
 ## What gets converted
 

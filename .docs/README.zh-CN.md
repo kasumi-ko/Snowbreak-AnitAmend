@@ -113,7 +113,7 @@ iOS与Android使用ASTC贴图，发布包提供：
 - `Patch_Xpand_AntiAmend_Model-MobileASTC_101_P.pak`
 - `Patch_Xpand_AntiAmend_2D-MobileASTC-6x6_101_P.pak` — Android重打包专用紧凑版（6x6、单mip）
 
-两个2D分卷都必须安装。移动端2D共8,740条目，Model共1,770条目；2,421个DXT/BC贴图资产全部转换为`PF_ASTC_4x4`，并保留原mip链。Model包包含Android主界面、队员欣赏与互动模型所需的鉴赏网格与骨架数据。五个`-Universal`包（Basic、House、Login、Plot、Scene）在Windows、iOS、Android共用。
+6x6包用于重打包Android APK：4x4的2D包会让APK超过4 GiB的ZIP32上限，而2D贴图本身即为单mip。两个2D分卷都必须安装。移动端2D共8,740条目，Model共1,770条目；2,421个DXT/BC贴图资产全部转换为`PF_ASTC_4x4`，并保留原mip链。Model包包含Android主界面、队员欣赏与互动模型所需的鉴赏网格与骨架数据。五个`-Universal`包（Basic、House、Login、Plot、Scene）在Windows、iOS、Android共用。
 
 **iOS安装（3.6.0.227）**
 

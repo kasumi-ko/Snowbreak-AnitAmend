@@ -113,7 +113,7 @@ iOS and Android use ASTC textures. The release provides:
 - `Patch_Xpand_AntiAmend_Model-MobileASTC_101_P.pak`
 - `Patch_Xpand_AntiAmend_2D-MobileASTC-6x6_101_P.pak` — compact Android-repack variant (6x6, single-mip)
 
-The two 2D parts are both required. Together with the Model package they contain 8,740 2D entries and 1,770 Model entries; all 2,421 DXT/BC texture assets are converted to `PF_ASTC_4x4`, with the original mip chains preserved. The Model package includes the viewer mesh and skeleton data required by Android's viewer, main-interface and interaction models. The five `-Universal` packages (Basic, House, Login, Plot, Scene) are shared by Windows, iOS and Android.
+The 6x6 package is for repacking the Android APK: the 4x4 2D package would push the APK past the 4 GiB ZIP32 limit, and 2D textures are single-mip anyway. The two 2D parts are both required. Together with the Model package they contain 8,740 2D entries and 1,770 Model entries; all 2,421 DXT/BC texture assets are converted to `PF_ASTC_4x4`, with the original mip chains preserved. The Model package includes the viewer mesh and skeleton data required by Android's viewer, main-interface and interaction models. The five `-Universal` packages (Basic, House, Login, Plot, Scene) are shared by Windows, iOS and Android.
 
 **iOS installation (3.6.0.227)**
 
