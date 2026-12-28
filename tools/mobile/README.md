@@ -11,11 +11,13 @@ different lower mips from the official data (e.g. `girl015_04_body01_d` mip1 RGB
 mean difference 16.5 vs 0.4 after per-mip conversion). The pipeline now exports the
 **original DDS with all mips** and converts every original mip separately to ASTC
 (`mip_preserving_encode.py`). 2D textures are single-mip in the original data and
-stay single-mip. This is a quality fix only -- it is NOT the cause of the Android
-`队员欣赏` viewer model misalignment (viewer/main/interaction use high-detail `_h_`/
-viewer SKMs; in-level models look correct). An attempt (2026-12-28) to drop all
-Windows-cooked skeletal meshes from the mobile Model made anti-censorship fail
-everywhere and was reverted; the fix will use Android-cooked old viewer meshes.
+stay single-mip. This is a quality fix.
+
+**Known issue on Android (2026-12-28):** the high-detail viewer models used by the
+main interface / `队员欣赏` / interaction (`_h_` viewer SKMs) are distorted because
+the old meshes are Windows-cooked; in-level models and anti-censorship work. The
+mobile Model keeps the full old rollback (1,748 entries); the fix will use
+Android-cooked old viewer meshes.
 
 ## Files
 
