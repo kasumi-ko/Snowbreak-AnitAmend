@@ -8,10 +8,14 @@ extended to the 3.6.0.227 rollback build and to Android's `Android_ASTC` format.
 **Mip preservation (2026-12-28):** the first mobile release regenerated the mip chain
 from the top mip with texconv. On alpha-cutout Model textures that produced very
 different lower mips from the official data (e.g. `girl015_04_body01_d` mip1 RGB
-mean difference 16.5 vs 0.4 after the fix), causing blocky skin/cloth artifacts on
-iOS and Android. The pipeline now exports the **original DDS with all mips** and
-converts every original mip separately to ASTC (`mip_preserving_encode.py`).
-2D textures are single-mip in the original data and stay single-mip.
+mean difference 16.5 vs 0.4 after per-mip conversion). The pipeline now exports the
+**original DDS with all mips** and converts every original mip separately to ASTC
+(`mip_preserving_encode.py`). 2D textures are single-mip in the original data and
+stay single-mip. This is a quality fix only -- it is NOT the cause of the Android
+`队员欣赏` viewer model misalignment (viewer/main/interaction use high-detail `_h_`/
+viewer SKMs; in-level models look correct). An attempt (2026-12-28) to drop all
+Windows-cooked skeletal meshes from the mobile Model made anti-censorship fail
+everywhere and was reverted; the fix will use Android-cooked old viewer meshes.
 
 ## Files
 

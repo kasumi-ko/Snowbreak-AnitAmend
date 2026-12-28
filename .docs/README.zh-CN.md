@@ -124,7 +124,7 @@ iOS 无法读取 Windows 2D/Model 模块的 DXT1/DXT5/BC7 贴图；Android 客�
 
 由于 GitHub Release 单个文件上限为 2 GiB，2D 被拆成两个约 1.1 GiB 的分卷，**两个分卷都必须安装**。三者合起来与 Windows 包含有相同的 8,740 / 1,748 个条目，全部 2,421 个 DXT/BC 贴图 uasset 已转换为 `PF_ASTC_4x4`。五个 `-Universal` 包（Basic、House、Login、Plot、Scene）与平台无关，Windows、iOS、Android 共用。
 
-**mip 修复（2026-12-28 反馈）**：之前只导出 top mip，再用 texconv 重新生成整条 mip 链。对于带 alpha 裁切的 Model 贴图，重新生成的 mip 与官方原 mip 差异很大（如 `girl015_04_body01_d`：mip1 的 RGB 平均差 16.5；改为逐 mip 转换后仅 0.4），导致 iOS/Android 出现刘海、肩袖、裙摆等位置出现色块/块状瑕疵。现在改为导出原始 DDS，**每个原始 mip 单独转 ASTC**（`tools/mobile/mip_preserving_encode.py`），不再重新生成 mip。2D 原样本就是单 mip，保持单 mip。
+**保留 mip（2026-12-28）**：之前只导出 top mip，再用 texconv 重新生成整条 mip 链；对带 alpha 裁切的 Model 贴图，重生成的低 mip 与官方数据差异很大（如 `girl015_04_body01_d`：mip1 RGB 平均差 16.5，逐 mip 转换后 0.4）。现在改为导出原始 DDS，**每个原始 mip 单独转 ASTC**（`tools/mobile/mip_preserving_encode.py`），不再重新生成 mip；2D 原样本就是单 mip，保持单 mip。这是画质修正，**不是** Android 上「队员欣赏」模型错位的原因。该错位出现在欣赏界面/主界面/互动所使用的精细模型（`_h_`/viewer SKM）上，关卡内模型正常；此前尝试从移动端 Model 移除全部 Windows cooked 骨骼网格导致反和谐全面失效，已回退。目前保留完整 Model 回滚，后续会用 Android cooked 的旧 viewer 模型修复（已向反馈者请求 Android 文件）。
 
 **iOS 安装（3.6.0.227）**：
 
