@@ -1,33 +1,20 @@
 # Mobile (iOS / Android_ASTC) 3.6.0.227 build
 
-These tools convert the Windows `2D-WindowsNoEditor` and `Model-WindowsNoEditor`
-packages from `tools/build_36227.py` into mobile **ASTC 4x4** packages.
-The approach follows [auiphc's PR #8](https://github.com/ahalpha/Snowbreak-AnitAmend/pull/8),
-extended to the 3.6.0.227 rollback build and to Android's `Android_ASTC` format.
+These tools convert the `2D-WindowsNoEditor` and `Model-WindowsNoEditor` packages from `tools/build_36227.py` into mobile **ASTC 4x4** packages. The approach follows [auiphc's PR #8](https://github.com/ahalpha/Snowbreak-AnitAmend/pull/8), adapted to the 3.6.0.227 rollback build and Android's `Android_ASTC` format.
 
-**Mip preservation (2026-12-28):** the first mobile release regenerated the mip chain
-from the top mip with texconv. On alpha-cutout Model textures that produced very
-different lower mips from the official data (e.g. `girl015_04_body01_d` mip1 RGB
-mean difference 16.5 vs 0.4 after per-mip conversion). The pipeline now exports the
-**original DDS with all mips** and converts every original mip separately to ASTC
-(`mip_preserving_encode.py`). 2D textures are single-mip in the original data and
-stay single-mip. This is a quality fix.
+The pipeline exports the original DDS data and converts every source mip separately; 2D textures stay single-mip. The five `-Universal` packages are shared unchanged with Windows.
 
-**Known issue on Android (2026-12-28):** the high-detail viewer models used by the
-main interface / `队员欣赏` / interaction (`_h_` viewer SKMs) are distorted because
-the old meshes are Windows-cooked; in-level models and anti-censorship work. The
-mobile Model keeps the full old rollback (1,748 entries); the fix will use
-Android-cooked old viewer meshes.
+The Model package in the published mobile release also contains the Android viewer meshes and skeletons used by Android's viewer, main-interface and interaction models.
 
 ## Files
 
 | File | Purpose |
 | --- | --- |
-| `ensure_deps.py` | Download + SHA-256-verify UE4-DDS-Tools v0.6.1 and astc-encoder 5.4.0 into `.mobile-deps/` |
-| `build_mobile_36227.py` | Unpack 2D/Model, find DXT/BC uassets, convert in parallel (mip-preserving), inject, pack and verify |
-| `mip_preserving_encode.py` | Convert every mip of an original DDS separately to ASTC (used by default) |
-| `inject_astc.py` | Change pixel format to `PF_ASTC_4x4` and inject the ASTC DDS (adapted from PR #8) |
-| `build_astc_mip_dds.py` | Legacy helper from PR #8 (regenerates mips from a TGA); not used by the current pipeline |
+| `ensure_deps.py` | Download and SHA-256-verify UE4-DDS-Tools v0.6.1 and astc-encoder 5.4.0 into `.mobile-deps/` |
+| `build_mobile_36227.py` | Unpack 2D/Model, convert DXT/BC textures in parallel, pack and verify |
+| `mip_preserving_encode.py` | Convert every mip of an original DDS separately to ASTC |
+| `inject_astc.py` | Change the pixel format to `PF_ASTC_4x4` and inject the ASTC DDS (adapted from PR #8) |
+| `build_astc_mip_dds.py` | Legacy helper from PR #8; not used by the current pipeline |
 
 ## Usage
 
@@ -37,61 +24,38 @@ Android-cooked old viewer meshes.
 .\.venv\Scripts\python.exe tools\mobile\build_mobile_36227.py --windows-dist .dist-36227/~ix --jobs 12
 ```
 
-Options: `--out` (default `.dist-36227-mobile`), `--deps` (default `.mobile-deps`),
-`--work`, `--block-size` (default `4x4`), `--quality` (default `medium`),
-`--jobs`, `--threads`, `--force`, `--limit` (testing), `--max-part-mib` (default 1900).
+Options: `--out` (default `.dist-36227-mobile`), `--deps` (default `.mobile-deps`), `--work`, `--block-size` (default `4x4`), `--quality` (default `medium`), `--jobs`, `--threads`, `--force`, `--limit` (testing) and `--max-part-mib` (default 1900).
 
-GitHub release assets are limited to 2 GiB. When a mobile module pak is larger
-than `--max-part-mib`, it is balanced and packed into `...-MobileASTC-part1_101_P.pak`,
-`...-part2...` parts; all parts go into the same place. With single-mip 2D the
-2D module is ~2.2 GiB, so it becomes two ~1.1 GiB parts; Model is a single pak.
+## Output
 
-Output: `.dist-36227-mobile/~ix/` with the 2D parts, `Model-MobileASTC`, the five
-shared Universal paks, plus `mobile_build_report.json` and `SHA256SUMS-mobile.txt`.
+GitHub release assets are limited to 2 GiB. When a mobile module pak exceeds `--max-part-mib`, it is split into `...-MobileASTC-part1_101_P.pak`, `...-part2...` and so on; all parts belong in the same folder. The output directory contains the 2D parts, `Model-MobileASTC`, the five shared Universal packages, `mobile_build_report.json` and `SHA256SUMS-mobile.txt`.
 
 ## What gets converted
 
-2,421 DXT/BC texture uassets: 2,271 in 2D (DXT1/DXT5, all single-mip) and 150 in
-Model (BC7/DXT1/DXT5, 1–12 mips). Every one becomes `PF_ASTC_4x4`; each original
-mip is decoded and re-encoded separately. Non-texture files are copied byte for byte.
-A post-build scan asserts that no `PF_DXT*`/`PF_BC*` texture remains and that ASTC is present.
-Basic, House, Login, Plot and Scene contain no DXT/BC textures and are shared unchanged.
+There are 2,421 DXT/BC texture assets: 2,271 in 2D (DXT1/DXT5, single-mip) and 150 in Model (BC7/DXT1/DXT5, 1–12 mips). Every texture becomes `PF_ASTC_4x4`, with each original mip decoded and encoded separately. Non-texture files are copied unchanged. A post-build scan checks that no `PF_DXT*`/`PF_BC*` texture remains.
 
 ## iOS install (3.6.0.227)
 
-1. iOS Files app → **On My iPhone → 尘白禁区** (game document root).
-2. Go to **`Engine/Content/Paks/`** (create `Paks` if missing; name exactly `Paks`, no
-   leading space; some older guides mention `Paks/mods`, on 3.6 iOS put files directly in `Paks`).
-3. Put the 8 mobile paks directly there: 5 Universal + 2D part1/part2 + Model-MobileASTC.
-4. If not effective, check the old switch `localization = 1` in `localization.txt` (game root)
-   and restart; remove old Riki / WindowsNoEditor 2D/Model paks.
+1. In the iOS Files app open **On My iPhone → 尘白禁区** (the game's document root).
+2. Go to **`Engine/Content/Paks/`**; create `Paks` if missing, using exactly that name with no leading space.
+3. Copy the eight mobile packages into that folder: 5 Universal + 2D part1/part2 + Model-MobileASTC.
+4. If it does not work, set `localization = 1` in `localization.txt` at the game root, restart, and remove old Riki / WindowsNoEditor packages.
 
 ## Android install without root — repack the official APK
 
-Android uses `Android_ASTC` (`PF_ASTC_*`) so the same mobile set applies. Without root
-you cannot write into the official app's embedded OBB; repack the APK instead:
+The official APK stores its OBB as `assets/main.obb.png`, a stored ZIP containing `Game/Content/Paks/*-Android_ASTC.pak`.
 
-1. Official APK's `assets/main.obb.png` is a stored ZIP (UE4 OBB) containing
-   `Game/Content/Paks/*-Android_ASTC.pak`.
-2. With Python `zipfile` / `apktool` + Android SDK build-tools (`zipalign`, `apksigner`) —
-   or an AI coding agent writing the script — add 5 Universal + Model-MobileASTC +
-   **`2D-MobileASTC-6x6`** to `Game/Content/Paks/mods/` inside the OBB. The 6x6
-   single-mip 2D (~1.52 GB) keeps the APK under 4 GiB ZIP32; 4x4 2D is too large.
-3. `zipalign -p 4`, then re-sign v1+v2+v3 with a fresh keystore via `apksigner`.
-4. Uninstall the original app first (certificate change; clears data/downloaded resources),
-   then install the repacked APK. No root needed.
+1. Add the 5 Universal packages, `Model-MobileASTC` and the compact **`2D-MobileASTC-6x6`** package to `Game/Content/Paks/mods/` inside the OBB. Keep the APK in ZIP32 format, the OBB stored, and the total under 4 GiB.
+2. Run `zipalign -p 4`, then sign with `apksigner` using a new keystore (v1, v2 and v3).
+3. Uninstall the original app first (the certificate changes; this clears app data and downloaded resources), then install the repacked APK.
+4. With root, you can instead place `Model-MobileASTC` in the game's mods directory while preserving load order.
 
 ## Requirements
 
-- Windows x64 (the dependency bundle contains Windows Python and astcenc)
-- Python 3.10+ with `repak==0.2.3.post1` (from `requirements.txt`)
-- ~8 GB free scratch space for unpacked Windows + converted textures
-- 24-core machine used ~8–15 minutes with `--jobs 16`
+- Windows x64
+- Python 3.10+ with `repak==0.2.3.post1` (see `requirements.txt`)
+- Free scratch space for the unpacked Windows packages and converted textures
 
 ## Attribution
 
-The ASTC conversion concept and initial helpers are from auiphc's
-[Snowbreak-AnitAmend PR #8](https://github.com/ahalpha/Snowbreak-AnitAmend/pull/8)
-(`ios-support` branch). This directory adapts them for the 3.6.0.227 rollback
-packages, adds parallel conversion/resume, mip-preserving conversion, verification
-and the shared iOS/Android_ASTC package set.
+The ASTC conversion concept and initial helpers are from auiphc's [Snowbreak-AnitAmend PR #8](https://github.com/ahalpha/Snowbreak-AnitAmend/pull/8) (`ios-support` branch). This directory adapts them for the 3.6.0.227 rollback packages and adds parallel conversion, mip-preserving conversion, verification and the shared iOS/Android_ASTC package set.

@@ -5,44 +5,35 @@
 尘白禁区反和谐模组
 
 > [!IMPORTANT]
-> Please assess and assume any potential risk of account suspension yourself.
->
 > 请自行评估并承担可能的封号风险。
-> 
-> To avoid unnecessary impact, it is not recommended to promote or advertise any mods on official public platforms.
 >
-> 为避免不必要的影响，不建议在正式的公开平台进行宣传或推广模组。
->
-> This mod is fan-made unofficial content and is not directly affiliated with the game’s official developers/publisher.
+> 为避免不必要的影响，不建议在正式的公开平台宣传或推广模组。
 >
 > 此模组为玩家自制的非官方内容，与游戏官方无直接关联。
 
 ---
 
-**简体中文** | [English](/.docs/README.md)
+**简体中文** | [English](/README.md)
 
 ## 信息
 
-### 游戏版本 3.6.0.227（2026-12-16 更新）
+### 游戏版本 3.6.0.227（2026-12-16更新）
 
-2026-12-16 更新原地替换了约 9,800 个 UI、Spine、角色和剧情资源，新增了 12 月专属立绘帧，并修改了 `amend_CGSpine.txt` / `amend_Spine.txt` 的键。单独的 Riki 表补丁因此不再使用：Basic 模块会在运行期完成 `Iterative/` + `*_a` 资源还原、图鉴 CG 修正以及新表适配。
-
-3.6.0.227 的发布包还包含更新原地替换资源的旧版回滚（从旧官方包提取），并保留 12 月官方新增内容。构建方式见下文“为 3.6.0.227 重新构建”。
+本发布包支持3.6.0.227版本。资源映射与图鉴修正由Basic模块在运行期处理，旧版独立Riki包已弃用。Windows包包含被本次更新原地替换的资源的旧版，同时保留12月官方新增内容。
 
 #### 安装（Windows，3.6.0.227）
 
-1. 关闭游戏。备份并移除 `Game/Content/Paks/Mods`、`~mods`、`~ix` 中旧的 `Patch_Xpand_AntiAmend_*` 包。旧版 `Riki-Universal` 包请勿再使用（整表覆盖会与新版资源表冲突）。保留所有官方 `PAK_*`、`APP_Game_*`、`Patch_*` 包。
-2. 将七个 `Patch_Xpand_AntiAmend_*_101_P.pak` 复制到 `Game/Content/Paks/~ix/`（不存在则新建）。`~ix` 最后挂载，优先级高于官方更新包。
-3. 确认 `localization.txt` 中 `localization = 1`（启动器版位于 `game` 目录，Steam 版位于 `steamapps/common`），然后正常启动游戏。
-
-以下问题并非模组导致：3.6.0.227 官方包中不存在 `/Game/Startup/UI/Picture/pic_login_dlc25_01` 和 `/Game/UI/Picture/Dungeons/gui_dungeonsrole02_other002_01`，未安装模组时也会请求失败并仅产生日志警告。
+1. 关闭游戏。备份并移除`Game/Content/Paks/Mods`、`~mods`、`~ix`中旧的`Patch_Xpand_AntiAmend_*`包，不要再安装旧版`Riki-Universal`。保留所有官方`PAK_*`、`APP_Game_*`、`Patch_*`包。
+2. 将七个`Patch_Xpand_AntiAmend_*_101_P.pak`复制到`Game/Content/Paks/~ix/`（不存在则新建）。`~ix`的挂载优先级最高。
+3. 确认`localization.txt`中`localization = 1`（启动器版位于`game`目录，Steam版位于`steamapps/common`），然后正常启动游戏。
 
 ### 平台
-依据文件命名：
 
-- Universal - 全版本通用
-- WindowsNoEditor - Windows 贴图（DXT1/DXT5/BC7），仅适用于 Windows
-- MobileASTC - iOS 与 Android（`Android_ASTC`）：全部 DXT/BC 贴图转换为 ASTC 4x4 并保留原 mip 链的同一套资产
+按文件名区分：
+
+- **Universal** — 所有平台共用。
+- **WindowsNoEditor** — Windows贴图（DXT1/DXT5/BC7）。
+- **MobileASTC** — iOS与Android（`Android_ASTC`）包，使用ASTC 4x4贴图并保留原mip链。
 
 ### 修补类型
 
@@ -52,19 +43,19 @@
 - [x] 包含较新的皮肤修补
 - [x] 包含大多数的立绘修补
 - [x] 解除互动等界面限制
-- [x] 解除臀部、乳摇限制
+- [x] 还原臀部与胸部物理效果
 - [x] 包含 3.6.0.227 运行期兼容层（`Iterative/` / `*_a` 还原、图鉴 CG 修正、缺失资源 ID）
 - [x] 包含图鉴运行期修正（不再需要单独安装 Riki 包）
 
 #### Model - 模型修补
-在使用基础修补之上，该补丁在精简体积的同时，能几乎的让所有角色的 3D 模型复原。
+需要Basic补丁。在控制体积的同时，几乎还原全部角色的3D模型。
 
 - [x] 包含原皮、皮肤的模型修补
 - [x] 包含宿舍、浴巾的模型修补
 - [x] 包含角色技能、大招模型修补
 
 #### 2D - 立绘修补
-在使用基础修补之上，修补了剩余的静态图含教程图、插图等，与 Live2D 立绘。
+需要Basic补丁。修补静态图、教程图、插图与Live2D立绘。
 
 - [x] 包含立绘、静态 CG 修补
 - [x] 包含 Live2D 立绘修补
@@ -87,7 +78,7 @@
 #### Scene - 互动场景修补
 用于修补互动场景的相关内容。
 
-- [x] 包含但不限于 `某些不能转动视角的场景` 等修补
+- [x] 包含固定视角场景等修补
 
 #### House - 宿舍修补
 用于修补宿舍的相关内容。
@@ -99,61 +90,50 @@
 #### Riki - 图鉴修补（已弃用，功能并入 Basic）
 图鉴修补现由 Basic 模块在运行期完成，直接使用当前游戏的 `resource.txt`、`Riki.txt` 与 `amend_CGSpine.txt`。请勿再安装旧版 `Riki-Universal` 包：它的整表覆盖会屏蔽游戏更新新增的资源记录。
 
-*目前这里仅有以上 7 种修补类型，Riki 不再作为单独包发布。*
+*以上为七种修补类型；Riki不再作为单独包发布。*
 
-## 为 3.6.0.227 重新构建
+## 为3.6.0.227重新构建
 
-仓库中的 `RawAssets` 只包含模组自制资产；3.6.0.227 发布包还需要 `Patch_UFS_12` / `Patch_NonUFS_12` 原地替换资产的旧版回滚。`tools/build_36227.py` 可以从本地 3.6.0.227 安装目录重建全部七个覆盖包：
+仓库中的`RawAssets`只包含模组资产；3.6.0.227发布包还需要被`Patch_UFS_12`/`Patch_NonUFS_12`原地替换的资源的旧版。`tools/build_36227.py`可从本地3.6.0.227安装目录重建全部七个覆盖包：
 
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe tools\build_36227.py --paks "D:\Program Files (x86)\SeasunCBJQos\Game\cbjq\game\Game\Content\Paks" --out .dist-36227
+.\.venv\Scripts\python.exe tools\build_36227.py --paks "C:\Games\Snowbreak\Game\Content\Paks" --out .dist-36227
 ```
 
-脚本只读取本地官方包，将七个 `Patch_Xpand_AntiAmend_*_101_P.pak` 输出到 `.dist-36227/~ix`，可用于启动器版或 Steam 版。它会保留 12 月官方内容（`House.lua`、宿舍 UI、`gacha.txt`、两个视频和新的 `amend_*` 表），回滚约 9,800 个原地替换资产，并将 12 月新增立绘帧重定向到 `AAExtras` 下的独立纹理副本（共 104 个图集相关文件）。
+脚本只读取官方包，将七个`Patch_Xpand_AntiAmend_*_101_P.pak`写入`.dist-36227/~ix`；保留12月官方内容并回滚被更新原地替换的资产。移动端构建见[tools/mobile/README.md](/tools/mobile/README.md)。
 
-### 移动端 — iOS 与 Android（ASTC 4x4，保留原 mip 链）
+### 移动端 — iOS与Android（ASTC 4x4）
 
-iOS 无法读取 Windows 2D/Model 模块的 DXT1/DXT5/BC7 贴图；Android 客户端以 `Android_ASTC` 打包（`PF_ASTC_*`），使用同一类 ASTC 4x4 格式。参考 [auiphc 的 PR #8](https://github.com/ahalpha/Snowbreak-AnitAmend/pull/8) 的思路（UE4-DDS-Tools + astc-encoder + ASTC DDS 注入），发布包提供移动端 2D 和 Model 包：
+iOS与Android使用ASTC贴图，发布包提供：
 
 - `Patch_Xpand_AntiAmend_2D-MobileASTC-part1_101_P.pak`
 - `Patch_Xpand_AntiAmend_2D-MobileASTC-part2_101_P.pak`
 - `Patch_Xpand_AntiAmend_Model-MobileASTC_101_P.pak`
-- `Patch_Xpand_AntiAmend_2D-MobileASTC-6x6_101_P.pak` — Android 重打包专用紧凑版（6x6、单 mip）
+- `Patch_Xpand_AntiAmend_2D-MobileASTC-6x6_101_P.pak` — Android重打包专用紧凑版（6x6、单mip）
 
-由于 GitHub Release 单个文件上限为 2 GiB，2D 被拆成两个约 1.1 GiB 的分卷，**两个分卷都必须安装**。三者合起来与 Windows 包含有相同的 8,740 / 1,748 个条目，全部 2,421 个 DXT/BC 贴图 uasset 已转换为 `PF_ASTC_4x4`。五个 `-Universal` 包（Basic、House、Login、Plot、Scene）与平台无关，Windows、iOS、Android 共用。
+两个2D分卷都必须安装。移动端2D共8,740条目，Model共1,770条目；2,421个DXT/BC贴图资产全部转换为`PF_ASTC_4x4`，并保留原mip链。Model包包含Android主界面、队员欣赏与互动模型所需的鉴赏网格与骨架数据。五个`-Universal`包（Basic、House、Login、Plot、Scene）在Windows、iOS、Android共用。
 
-**保留 mip（2026-12-28）**：之前只导出 top mip，再用 texconv 重新生成整条 mip 链；对带 alpha 裁切的 Model 贴图，重生成的低 mip 与官方数据差异很大（如 `girl015_04_body01_d`：mip1 RGB 平均差 16.5，逐 mip 转换后 0.4）。现在改为导出原始 DDS，**每个原始 mip 单独转 ASTC**（`tools/mobile/mip_preserving_encode.py`），不再重新生成 mip；2D 原样本就是单 mip，保持单 mip。这是画质修正。
+**iOS安装（3.6.0.227）**
 
-**Android 已知问题（2026-12-28）**：移动端 Model 为完整旧网格回滚（1,748 条目 / 943.6 MiB），关卡内反和谐正常；主界面 / 队员欣赏 / 互动使用的高精度鉴赏模型（`_h_body01_skm` / `_h_body02_skm`；`girl014a_03` 为 `body01_skm`）在 Android 上仍有扭曲（旧网格为 Windows cooked）。修复需要 Android cooked 的旧鉴赏网格，拿到后继续在本 release 更新。
+1. 打开iOS「文件」App→我的iPhone→尘白禁区（游戏根目录）。
+2. 进入`Engine/Content/Paks/`；没有`Paks`就新建，名称必须精确为`Paks`且不能带前导空格。
+3. 把8个移动包放入该文件夹：5个Universal+2D part1/part2+Model-MobileASTC。
+4. 若无效，确认`localization.txt`（游戏根目录）中`localization = 1`后重启，并移除旧的Riki/WindowsNoEditor包。
 
-**iOS 安装（3.6.0.227）**：
+**Android免root安装（重打包官方APK）**
 
-1. 打开 iOS「文件」App → **我的 iPhone → 尘白禁区**（游戏根目录）。
-2. 进入 **`Engine/Content/Paks/`**；没有 `Paks` 就新建，文件夹名必须是 `Paks` 且**不能带前导空格**（旧教程有写 `Paks/mods`；3.6 的 iOS 把文件直接放在 `Engine/Content/Paks` 即可）。
-3. 把 8 个移动端包——5 个 Universal + 2D part1/part2 + Model-MobileASTC——直接放进这个 `Paks` 文件夹。**不是** Windows 的 `Game/Content/Paks/~ix` 路径。
-4. 若没有生效：确认旧开关 `localization = 1`（游戏根目录 `localization.txt`）后重启；并删除旧的 Riki / WindowsNoEditor 2D/Model 包。
+官方Android APK的OBB是`assets/main.obb.png`，即stored ZIP，内含`Game/Content/Paks/*-Android_ASTC.pak`。免root安装需要重打包官方APK：
 
-**Android 免 root 安装（重打包官方 APK）**：
+1. 把5个Universal、`Model-MobileASTC`与紧凑版`2D-MobileASTC-6x6`加入OBB内`Game/Content/Paks/mods/`；保持APK为ZIP32、OBB stored、总大小<4 GiB（4x4的2D包放不下）。
+2. 执行`zipalign -p 4`，再用新keystore通过`apksigner`重签（v1、v2、v3）。
+3. 因签名不同，先卸载原版（会清掉数据和已下载资源），再安装重打包APK。
+4. 有root时，可直接把`Model-MobileASTC`放进游戏mods目录并保持读取顺序。
 
-Android 官方客户端是 `Android_ASTC`（`PF_ASTC_*`），同一套移动包适用；但无 root 时不能直接往官方 APK 的内嵌 OBB 里写 mod。免 root 的做法是重打包官方 APK：
+**构建移动端包**
 
-1. 取官方 Android APK，其 `assets/main.obb.png` 是一个 stored 的 ZIP（UE4 OBB），里面有 `Game/Content/Paks/*-Android_ASTC.pak`。
-2. 用 Python `zipfile` / `apktool` 配合 Android SDK build-tools（`zipalign`、`apksigner`）——或者让 AI coding agent 写脚本——把 5 个 Universal + Model-MobileASTC + **`2D-MobileASTC-6x6`**（ASTC 6x6 单 mip，约 1.52 GB）加入 OBB 内 `Game/Content/Paks/mods/`。保持 APK 为 ZIP32、OBB stored、总大小 < 4 GiB（4x4 的 2D 包放不进这个预算）。
-3. 执行 `zipalign -p 4`，再用新 keystore 通过 `apksigner` 重签（启用 v1 + v2 + v3）。
-4. 因为证书不同，**先卸载原版**（会清掉数据和已下载资源）再安装重打包后的 APK。全程不需要 root。
-
-### 重新构建移动端（ASTC）包
-
-在 Windows 包构建到 `.dist-36227/~ix` 之后：
-
-```powershell
-.\.venv\Scripts\python.exe tools\mobile\ensure_deps.py
-.\.venv\Scripts\python.exe tools\mobile\build_mobile_36227.py --windows-dist .dist-36227/~ix --jobs 12
-```
-
-`ensure_deps.py` 会将 UE4-DDS-Tools v0.6.1 与 astc-encoder 5.4.0 下载到 `.mobile-deps/` 并校验 SHA-256。`build_mobile_36227.py` 解包 2D 和 Model，找出所有包含 `PF_DXT*` / `PF_BC*` 的 uasset，导出**保留全部 mip 的原始 DDS**，逐个原始 mip 单独转为 ASTC（`mip_preserving_encode.py`）后重新注入，非贴图资产原样保留，最后输出 MobileASTC 包（2D 超过 1900 MiB 会自动拆分）与五个共用 Universal 包，以及 `mobile_build_report.json`、`SHA256SUMS-mobile.txt` 到 `.dist-36227-mobile/~ix`。若仍残留任何 DXT/BC 贴图，校验会失败。可用选项：`--jobs`、`--threads`、`--block-size`、`--quality`、`--max-part-mib`、`--deps`、`--work`。
+ASTC转换与打包流程见[tools/mobile/README.md](/tools/mobile/README.md)。
 
 ## 自行构建
 
