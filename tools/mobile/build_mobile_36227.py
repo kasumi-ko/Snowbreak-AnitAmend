@@ -171,29 +171,31 @@ def convert_one(
     env["TEMP"] = str(task_tmp)
     env["UE4_DDS_TOOL_SRC"] = str(ctx["tool_src"])
     try:
-        # 1. Export the texture to TGA(s) with UE4-DDS-Tools.
+        # 1. Export the ORIGINAL DDS with its complete official mip chain.
+        #    (Do NOT regenerate mips from top mip: alpha-cutout textures get very different
+        #    lower mips that way -> blocky skin/cloth artifacts on mobile.)
         p = _run(
             [str(ctx["python"]), "-E", str(ctx["main"]), str(src_ua),
-             "--mode=export", "--export_as=tga", f"--save_folder={task_tmp}",
+             "--mode=export", "--export_as=dds", f"--save_folder={task_tmp}",
              "--skip_non_texture", "--version=4.26"],
             env,
         )
-        tgas = sorted(task_tmp.glob("*.tga"))
-        if p.returncode != 0 or not tgas:
+        dds_files = sorted(task_tmp.glob("*.dds"))
+        if p.returncode != 0 or not dds_files:
             tail = (p.stdout or "").strip().splitlines()[-8:]
-            raise RuntimeError(f"export failed (rc={p.returncode}, tgas={len(tgas)}): {' | '.join(tail)}")
-        tga = tgas[0]
-        # 2. Build a full-mip ASTC 4x4 DDS.
-        dds = task_tmp / (src_ua.stem + ".dds")
+            raise RuntimeError(f"dds export failed (rc={p.returncode}, dds={len(dds_files)}): {' | '.join(tail)}")
+        src_dds = dds_files[0]
+        # 2. Encode each ORIGINAL mip separately to ASTC (mip-preserving).
+        dds = task_tmp / (src_ua.stem + ".astc.dds")
         p = _run(
-            [str(ctx["python"]), str(HERE / "build_astc_mip_dds.py"), str(tga), str(dds),
-             "--astcenc", str(ctx["astc"]), "--tool-src", str(ctx["tool_src"]),
+            [str(ctx["python"]), str(HERE / "mip_preserving_encode.py"), str(src_dds), str(dds),
+             "--astcenc", str(ctx["astc"]),
              "--block-size", block, "--quality", quality, "--threads", str(threads)],
             env,
         )
         if p.returncode != 0 or not dds.exists():
             tail = (p.stdout or "").strip().splitlines()[-8:]
-            raise RuntimeError(f"astc build failed (rc={p.returncode}): {' | '.join(tail)}")
+            raise RuntimeError(f"astc mip-preserving build failed (rc={p.returncode}): {' | '.join(tail)}")
         # 3. Copy uasset + companions, then inject the ASTC DDS.
         out_ua.parent.mkdir(parents=True, exist_ok=True)
         for suffix in [".uasset"] + COMPANIONS:
@@ -206,7 +208,7 @@ def convert_one(
             raise RuntimeError(f"inject failed (rc={p.returncode}): {' | '.join(tail)}")
         if not has_valid_astc(out_ua):
             raise RuntimeError("post-inject check failed: ASTC marker missing or DXT/BC marker remains")
-        return {"rel": rel, "status": "ok", "sec": round(time.time() - t0, 2), "tgas": len(tgas)}
+        return {"rel": rel, "status": "ok", "sec": round(time.time() - t0, 2), "mip_preserving": True}
     except Exception as exc:  # keep the build going; caller reports failures
         for suffix in [".uasset"] + COMPANIONS:
             q = out_mod / (stem + suffix)
