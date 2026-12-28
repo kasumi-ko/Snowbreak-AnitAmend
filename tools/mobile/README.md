@@ -5,30 +5,20 @@ packages from `tools/build_36227.py` into mobile **ASTC 4x4** packages.
 The approach follows [auiphc's PR #8](https://github.com/ahalpha/Snowbreak-AnitAmend/pull/8),
 extended to the 3.6.0.227 rollback build and to Android's `Android_ASTC` format.
 
-**Mobile Model excludes Windows-cooked meshes (2026-12-28 feedback):** the Windows
-Model package rolls back 249 Windows-cooked skeletal mesh/skeleton uassets plus
-viewer DataAssets. Those Windows meshes render with mis-aligned parts on Android
-(the reported "模型错位" on 10 outfits all had only old Windows meshes/DataAssets
-rolled back; their textures are not in the mod). The mobile builder therefore
-drops real skeletal mesh/skeleton assets under `Characters/`, `Props/` and
-`Effects/` from the mobile Model package while keeping textures, viewer
-DataAssets and other platform-independent assets.
-
-**Mip preservation:** the first mobile release regenerated the mip chain from the
-top mip with texconv. On alpha-cutout Model textures that produced lower mips very
-different from the official data (e.g. `girl015_04_body01_d` mip1 RGB mean
-difference 16.5 vs 0.4 after per-mip conversion). The pipeline now exports the
-**original DDS with all mips** and converts every original mip separately to ASTC
-(`mip_preserving_encode.py`). 2D textures are single-mip in the original data and
-stay single-mip. Mip preservation fixed the lower-mip error, but it was not the
-cause of the viewer model misalignment.
+**Mip preservation (2026-12-28):** the first mobile release regenerated the mip chain
+from the top mip with texconv. On alpha-cutout Model textures that produced very
+different lower mips from the official data (e.g. `girl015_04_body01_d` mip1 RGB
+mean difference 16.5 vs 0.4 after the fix), causing blocky skin/cloth artifacts on
+iOS and Android. The pipeline now exports the **original DDS with all mips** and
+converts every original mip separately to ASTC (`mip_preserving_encode.py`).
+2D textures are single-mip in the original data and stay single-mip.
 
 ## Files
 
 | File | Purpose |
 | --- | --- |
 | `ensure_deps.py` | Download + SHA-256-verify UE4-DDS-Tools v0.6.1 and astc-encoder 5.4.0 into `.mobile-deps/` |
-| `build_mobile_36227.py` | Unpack 2D/Model, convert DXT/BC uassets in parallel (mip-preserving), drop Windows-cooked meshes from mobile Model, pack and verify |
+| `build_mobile_36227.py` | Unpack 2D/Model, find DXT/BC uassets, convert in parallel (mip-preserving), inject, pack and verify |
 | `mip_preserving_encode.py` | Convert every mip of an original DDS separately to ASTC (used by default) |
 | `inject_astc.py` | Change pixel format to `PF_ASTC_4x4` and inject the ASTC DDS (adapted from PR #8) |
 | `build_astc_mip_dds.py` | Legacy helper from PR #8 (regenerates mips from a TGA); not used by the current pipeline |
@@ -57,13 +47,8 @@ shared Universal paks, plus `mobile_build_report.json` and `SHA256SUMS-mobile.tx
 
 2,421 DXT/BC texture uassets: 2,271 in 2D (DXT1/DXT5, all single-mip) and 150 in
 Model (BC7/DXT1/DXT5, 1–12 mips). Every one becomes `PF_ASTC_4x4`; each original
-mip is decoded and re-encoded separately. Non-texture files are copied byte for byte,
-except Windows-cooked skeletal mesh/skeleton files under `Characters/`, `Props/` and
-`Effects/`, which are excluded from the mobile Model package (249 uassets / 498
-files). The mobile Model pak ends up with 1,250 entries (150 ASTC textures + 386
-viewer DataAssets + 10 dorm blueprints + a few material/animation assets), ~214.6 MiB.
-A post-build scan asserts that no `PF_DXT*`/`PF_BC*` texture and no Windows mesh
-remains in mobile Model and that ASTC is present.
+mip is decoded and re-encoded separately. Non-texture files are copied byte for byte.
+A post-build scan asserts that no `PF_DXT*`/`PF_BC*` texture remains and that ASTC is present.
 Basic, House, Login, Plot and Scene contain no DXT/BC textures and are shared unchanged.
 
 ## iOS install (3.6.0.227)
@@ -102,5 +87,5 @@ you cannot write into the official app's embedded OBB; repack the APK instead:
 The ASTC conversion concept and initial helpers are from auiphc's
 [Snowbreak-AnitAmend PR #8](https://github.com/ahalpha/Snowbreak-AnitAmend/pull/8)
 (`ios-support` branch). This directory adapts them for the 3.6.0.227 rollback
-packages, adds parallel conversion/resume, mip-preserving conversion, the mobile Model mesh filter, verification
+packages, adds parallel conversion/resume, mip-preserving conversion, verification
 and the shared iOS/Android_ASTC package set.
