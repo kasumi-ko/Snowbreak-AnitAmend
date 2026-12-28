@@ -13,6 +13,13 @@ iOS uses ASTC 4x4.  The Android client is cooked as Android_ASTC and also
 uses PF_ASTC_* textures, so the same mobile packages are used for both iOS
 and Android (no Android-specific package is needed).
 
+Mobile Model packages deliberately contain only platform-independent assets
+(textures converted to ASTC, viewer DataAssets/blueprints) and drop the
+Windows-cooked skeletal meshes/skeletons under Characters/, Props/ and Effects/.
+Those Windows mesh assets render with mis-aligned parts on Android (they were
+the cause of the 2026-12 队员欣赏 model misalignment), so the mobile game must
+keep its own Android-cooked meshes.  PC packages keep the full mesh rollback.
+
 Usage (from a repo checkout with the Windows .dist-36227/~ix packages):
     python tools/mobile/build_mobile_36227.py --windows-dist .dist-36227/~ix
     python tools/mobile/build_mobile_36227.py --windows-dist .dist-36227/~ix --jobs 12
@@ -54,6 +61,7 @@ UNIVERSAL_MODULES = [
     "Scene-Universal",
 ]
 COMPANIONS = [".uexp", ".ubulk", ".uptnl"]
+MOBILE_MESH_PREFIXES = ("Game/Content/Characters/", "Game/Content/Props/", "Game/Content/Effects/")
 
 
 def find_pak(dist: Path, module: str) -> Path:
@@ -126,6 +134,21 @@ def has_valid_astc(path: Path) -> bool:
     except OSError:
         return False
     return bool(ASTC_RE.search(data)) and not TEXTURE_RE.search(data)
+
+
+def is_mobile_mesh_asset(rel: str) -> bool:
+    """Return True for Windows-cooked skeletal mesh/skeleton files to exclude from mobile.
+
+    Only real mesh/skeleton assets under Characters/, Props/ and Effects/ are
+    excluded.  Viewer DataAssets live under Blueprints/View/DataAsset/ (their
+    names may also end in _skm) and stay: those assets are byte-identical
+    between Windows and Android cooks and are needed for the material/outfit
+    overrides.
+    """
+    if not rel.startswith(MOBILE_MESH_PREFIXES):
+        return False
+    name = Path(rel).name.lower()
+    return ("_skm" in name) or ("_skeleton" in name)
 
 
 def _run(cmd: list[str], env: dict[str, str], timeout: int = 600) -> subprocess.CompletedProcess:
@@ -289,6 +312,16 @@ def pack_mobile(window_dirs: dict[str, Path], astc_root: Path, out_dir: Path, ma
         conv = astc_root / module
         label = module.split("-")[0]
         entries = [f for f in sorted(src.rglob("*")) if f.is_file()]
+        dropped_meshes = 0
+        if module == "Model-WindowsNoEditor":
+            kept: list[Path] = []
+            for f in entries:
+                if is_mobile_mesh_asset(f.relative_to(src).as_posix()):
+                    dropped_meshes += 1
+                else:
+                    kept.append(f)
+            entries = kept
+            print(f"[filter] {module}: excluded {dropped_meshes} Windows-cooked mesh/skeleton files from mobile", flush=True)
         for old in out_dir.glob(f"Patch_Xpand_AntiAmend_{label}{MOBILE_SUFFIX}*{PAK_SUFFIX}.pak"):
             old.unlink()
 
@@ -324,6 +357,7 @@ def pack_mobile(window_dirs: dict[str, Path], astc_root: Path, out_dir: Path, ma
             "parts": len(parts),
             "entries": sum(x["entries"] for x in parts),
             "bytes": sum(x["bytes"] for x in parts),
+            "mesh_files_excluded": dropped_meshes,
         }
     return stats
 
@@ -333,12 +367,14 @@ def verify_mobile(out_dir: Path, expected_textures: int) -> dict:
     report = {}
     total_astc_uassets = 0
     total_dxt = 0
+    model_mesh_uassets = 0
     for module in ["2D", "Model"]:
         paks = sorted(out_dir.glob(f"Patch_Xpand_AntiAmend_{module}{MOBILE_SUFFIX}*{PAK_SUFFIX}.pak"))
         if not paks:
             raise FileNotFoundError(f"No mobile paks for {module} in {out_dir}")
         dxt: list[str] = []
         astc: list[str] = []
+        mesh: list[str] = []
         total_entries = 0
         for pak in paks:
             with repak.PakBuilder().reader(str(pak)) as reader:
@@ -351,7 +387,11 @@ def verify_mobile(out_dir: Path, expected_textures: int) -> dict:
                             dxt.append(e)
                         if ASTC_RE.search(d):
                             astc.append(e)
-        report[module] = {"paks": [p.name for p in paks], "entries": total_entries, "astc_uassets": len(astc), "dxt_uassets": len(dxt)}
+                        if module == "Model" and is_mobile_mesh_asset(e):
+                            mesh.append(e)
+        report[module] = {"paks": [p.name for p in paks], "entries": total_entries, "astc_uassets": len(astc), "dxt_uassets": len(dxt), "mesh_uassets": len(mesh)}
+        if module == "Model":
+            model_mesh_uassets += len(mesh)
         total_astc_uassets += len(astc)
         total_dxt += len(dxt)
         if dxt:
@@ -361,7 +401,9 @@ def verify_mobile(out_dir: Path, expected_textures: int) -> dict:
     report["expected_texture_uassets"] = expected_textures
     if total_dxt:
         raise RuntimeError(f"{total_dxt} converted textures still contain DXT/BC")
-    print(f"[verify] ASTC texture uassets: {total_astc_uassets}; remaining DXT/BC: {total_dxt}; expected: {expected_textures}", flush=True)
+    if model_mesh_uassets:
+        raise RuntimeError(f"{model_mesh_uassets} Windows-cooked mesh uassets remain in the mobile Model package")
+    print(f"[verify] ASTC texture uassets: {total_astc_uassets}; remaining DXT/BC: {total_dxt}; expected: {expected_textures}; mobile Model mesh uassets: {model_mesh_uassets}", flush=True)
     return report
 
 

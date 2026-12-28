@@ -42,7 +42,7 @@
 
 - Universal - 全版本通用
 - WindowsNoEditor - Windows 贴图（DXT1/DXT5/BC7），仅适用于 Windows
-- MobileASTC - iOS 与 Android（`Android_ASTC`）：全部 DXT/BC 贴图转换为 ASTC 4x4 并保留原 mip 链的同一套资产
+- MobileASTC - iOS 与 Android（`Android_ASTC`）：DXT/BC 贴图转换为 ASTC 4x4 并保留原 mip 链；移动端 Model 包不包含 Windows cooked 骨骼网格
 
 ### 修补类型
 
@@ -113,7 +113,7 @@ py -3.12 -m venv .venv
 
 脚本只读取本地官方包，将七个 `Patch_Xpand_AntiAmend_*_101_P.pak` 输出到 `.dist-36227/~ix`，可用于启动器版或 Steam 版。它会保留 12 月官方内容（`House.lua`、宿舍 UI、`gacha.txt`、两个视频和新的 `amend_*` 表），回滚约 9,800 个原地替换资产，并将 12 月新增立绘帧重定向到 `AAExtras` 下的独立纹理副本（共 104 个图集相关文件）。
 
-### 移动端 — iOS 与 Android（ASTC 4x4，保留原 mip 链）
+### 移动端 — iOS 与 Android（ASTC 4x4，Model 仅保留与平台无关的资产）
 
 iOS 无法读取 Windows 2D/Model 模块的 DXT1/DXT5/BC7 贴图；Android 客户端以 `Android_ASTC` 打包（`PF_ASTC_*`），使用同一类 ASTC 4x4 格式。参考 [auiphc 的 PR #8](https://github.com/ahalpha/Snowbreak-AnitAmend/pull/8) 的思路（UE4-DDS-Tools + astc-encoder + ASTC DDS 注入），发布包提供移动端 2D 和 Model 包：
 
@@ -122,9 +122,11 @@ iOS 无法读取 Windows 2D/Model 模块的 DXT1/DXT5/BC7 贴图；Android 客�
 - `Patch_Xpand_AntiAmend_Model-MobileASTC_101_P.pak`
 - `Patch_Xpand_AntiAmend_2D-MobileASTC-6x6_101_P.pak` — Android 重打包专用紧凑版（6x6、单 mip）
 
-由于 GitHub Release 单个文件上限为 2 GiB，2D 被拆成两个约 1.1 GiB 的分卷，**两个分卷都必须安装**。三者合起来与 Windows 包含有相同的 8,740 / 1,748 个条目，全部 2,421 个 DXT/BC 贴图 uasset 已转换为 `PF_ASTC_4x4`。五个 `-Universal` 包（Basic、House、Login、Plot、Scene）与平台无关，Windows、iOS、Android 共用。
+由于 GitHub Release 单个文件上限为 2 GiB，2D 被拆成两个约 1.1 GiB 的分卷，**两个分卷都必须安装**。两者合起来与 Windows 2D 包相同为 8,740 个条目，全部 2,271 个 DXT/BC 贴图 uasset 已转换为 `PF_ASTC_4x4`（2D 原始就是单 mip）。五个 `-Universal` 包（Basic、House、Login、Plot、Scene）与平台无关，Windows、iOS、Android 共用。
 
-**mip 修复（2026-12-28 反馈）**：之前只导出 top mip，再用 texconv 重新生成整条 mip 链。对于带 alpha 裁切的 Model 贴图，重新生成的 mip 与官方原 mip 差异很大（如 `girl015_04_body01_d`：mip1 的 RGB 平均差 16.5；改为逐 mip 转换后仅 0.4），导致 iOS/Android 出现刘海、肩袖、裙摆等位置出现色块/块状瑕疵。现在改为导出原始 DDS，**每个原始 mip 单独转 ASTC**（`tools/mobile/mip_preserving_encode.py`），不再重新生成 mip。2D 原样本就是单 mip，保持单 mip。
+`Model-MobileASTC` 包含 150 个转为 ASTC 4x4 的 Model 贴图（保留原 mip 链），以及与平台无关的欣赏模式 DataAsset、宿舍蓝图和少量材质/动画资产：**1,250 个条目 / 214.6 MiB**。它**不包含 249 个 Windows cooked 的骨骼网格/骨架 uasset**（`Characters/`、`Props/`、`Effects/` 下共 498 个文件），这些是 Windows Model 包里回滚的旧模型。Windows cooked 网格在 Android 上会出现部件错位——这正是“模型错位”反馈的真正原因：反馈的 10 套时装都只回滚了旧 Windows 网格和欣赏模式 DataAsset，它们的贴图根本不在模组里，所以 mip/贴图转换不可能是原因。移动端因此使用官方 Android cooked 网格；Windows 包仍保留完整模型回滚。
+
+**保留 mip（2026-12-28）**：首版移动包只导出 top mip，再用 texconv 重新生成整条 mip 链；对带 alpha 裁切的 Model 贴图，低 mip 与官方数据差异很大（如 `girl015_04_body01_d`：mip1 RGB 平均差 16.5，逐 mip 转换后 0.4）。现在改为导出原始 DDS，**每个原始 mip 单独转 ASTC**（`tools/mobile/mip_preserving_encode.py`）。这修复了低 mip 误差，但**并不是** `队员欣赏` 模型错位的原因；错位来自上面这些 Windows cooked 网格。
 
 **iOS 安装（3.6.0.227）**：
 
@@ -151,7 +153,8 @@ Android 官方客户端是 `Android_ASTC`（`PF_ASTC_*`），同一套移动包�
 .\.venv\Scripts\python.exe tools\mobile\build_mobile_36227.py --windows-dist .dist-36227/~ix --jobs 12
 ```
 
-`ensure_deps.py` 会将 UE4-DDS-Tools v0.6.1 与 astc-encoder 5.4.0 下载到 `.mobile-deps/` 并校验 SHA-256。`build_mobile_36227.py` 解包 2D 和 Model，找出所有包含 `PF_DXT*` / `PF_BC*` 的 uasset，导出**保留全部 mip 的原始 DDS**，逐个原始 mip 单独转为 ASTC（`mip_preserving_encode.py`）后重新注入，非贴图资产原样保留，最后输出 MobileASTC 包（2D 超过 1900 MiB 会自动拆分）与五个共用 Universal 包，以及 `mobile_build_report.json`、`SHA256SUMS-mobile.txt` 到 `.dist-36227-mobile/~ix`。若仍残留任何 DXT/BC 贴图，校验会失败。可用选项：`--jobs`、`--threads`、`--block-size`、`--quality`、`--max-part-mib`、`--deps`、`--work`。
+`ensure_deps.py` 会将 UE4-DDS-Tools v0.6.1 与 astc-encoder 5.4.0 下载到 `.mobile-deps/` 并校验 SHA-256。`build_mobile_36227.py` 解包 2D 和 Model，找出所有包含 `PF_DXT*` / `PF_BC*` 的 uasset，导出**保留全部 mip 的原始 DDS**，逐个原始 mip 单独转为 ASTC（`mip_preserving_encode.py`）后重新注入，最后输出 MobileASTC 包（2D 超过 1900 MiB 会自动拆分）与五个共用 Universal 包，以及 `mobile_build_report.json`、`SHA256SUMS-mobile.txt` 到 `.dist-36227-mobile/~ix`。Model 包会排除 `Characters/`、`Props/`、`Effects/` 下 Windows cooked 的骨骼网格/骨架文件；`Blueprints/View/DataAsset/` 下的欣赏模式 DataAsset 保留。若移动端 Model 里仍残留任何 DXT/BC 贴图或 Windows 网格，校验会失败。可用选项：`--jobs`、`--threads`、`--block-size`、`--quality`、`--max-part-mib`、`--deps`、`--work`。
+
 
 ## 自行构建
 

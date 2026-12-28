@@ -42,7 +42,7 @@ Please refer to the mod file name:
 
 - **Universal** — Compatible with all platforms
 - **WindowsNoEditor** — Windows textures (DXT1/DXT5/BC7), intended for use on Windows only
-- **MobileASTC** — iOS and Android (`Android_ASTC`): the same assets with all DXT/BC textures converted to ASTC 4x4, preserving the original mip chains
+- **MobileASTC** — iOS and Android (`Android_ASTC`): textures converted to ASTC 4x4 with original mip chains; the mobile Model package excludes Windows-cooked skeletal meshes
 
 ### Patch Types
 
@@ -113,7 +113,7 @@ py -3.12 -m venv .venv
 
 The script reads the installed official packages only, writes the seven `Patch_Xpand_AntiAmend_*_101_P.pak` files to `.dist-36227/~ix`, and can be run against either the launcher or the Steam installation. It keeps the official December content (`House.lua`, dorm UI, gacha, two videos and the new `amend_*` tables), rolls back the roughly 9,800 in-place replaced assets, and re-links the new December sprite frames to private texture copies under `AAExtras` (104 atlas files in total).
 
-### Mobile — iOS and Android (ASTC 4x4, original mip chains preserved)
+### Mobile — iOS and Android (ASTC 4x4, platform-independent assets for Model)
 
 iOS cannot read the DXT1/DXT5/BC7 textures used by the Windows 2D and Model modules. The Android client is cooked as `Android_ASTC` (`PF_ASTC_*`) and uses the same ASTC 4x4 format family. Following the approach from [auiphc's PR #8](https://github.com/ahalpha/Snowbreak-AnitAmend/pull/8) (UE4-DDS-Tools + astc-encoder + ASTC DDS injection), the release also provides mobile 2D and Model packages:
 
@@ -122,9 +122,11 @@ iOS cannot read the DXT1/DXT5/BC7 textures used by the Windows 2D and Model modu
 - `Patch_Xpand_AntiAmend_Model-MobileASTC_101_P.pak`
 - `Patch_Xpand_AntiAmend_2D-MobileASTC-6x6_101_P.pak` — compact Android-repack variant (6x6, single-mip)
 
-The 2D module is split into two parts because GitHub release assets are capped at 2 GiB (each part is ~1.1 GiB); **both parts are required**. Together they contain the same 8,740 / 1,748 entries as the Windows packages, with all 2,421 DXT/BC texture uassets converted to `PF_ASTC_4x4`. The five `-Universal` packages (Basic, House, Login, Plot, Scene) are platform-independent and shared by Windows, iOS and Android.
+The 2D module is split into two parts because GitHub release assets are capped at 2 GiB (each part is ~1.1 GiB); **both parts are required**. Together they contain the same 8,740 entries as the Windows 2D package, with all 2,271 DXT/BC texture uassets converted to `PF_ASTC_4x4` (original single mips kept). The five `-Universal` packages (Basic, House, Login, Plot, Scene) are platform-independent and shared by Windows, iOS and Android.
 
-**Mip fix (2026-12-28 feedback).** The earlier mobile build exported only the top mip and regenerated the mip chain with texconv. On alpha-cutout Model textures the regenerated mips differed strongly from the official mips (e.g. `girl015_04_body01_d`: mip1 RGB mean difference 16.5; after the fix 0.4), causing blocky skin/cloth artifacts on iOS and Android. The pipeline now exports the original DDS and converts **each original mip separately** to ASTC (`tools/mobile/mip_preserving_encode.py`). 2D textures are single-mip, matching the original data.
+`Model-MobileASTC` contains the 150 Model textures converted to ASTC 4x4 (original mip chains preserved) plus the platform-independent viewer DataAssets, dormitory blueprints and a few material/animation assets: **1,250 entries / 214.6 MiB**. It deliberately **excludes the 249 Windows-cooked skeletal mesh/skeleton uassets** (498 files under `Characters/`, `Props/` and `Effects/`) that are rolled back in the Windows Model package. Those Windows-cooked meshes render with mis-aligned parts on Android, which is the actual cause of the "模型错位" report: all 10 reported outfits had only their old Windows meshes and viewer DataAssets rolled back, and none of their textures are in the mod. Mobile therefore keeps its own Android-cooked meshes; Windows keeps the full mesh rollback.
+
+**Mip preservation (2026-12-28).** The first mobile build exported only the top mip and regenerated the mip chain with texconv; on alpha-cutout Model textures that produced lower mips very different from the official data (e.g. `girl015_04_body01_d`: mip1 RGB mean difference 16.5 vs 0.4 after per-mip conversion). The pipeline now exports the original DDS and converts **each original mip separately** (`tools/mobile/mip_preserving_encode.py`). This fixed the lower-mip error, but it was **not** the cause of the `队员欣赏` model misalignment — that came from the Windows-cooked meshes above.
 
 **iOS install (3.6.0.227):**
 
@@ -151,7 +153,8 @@ After building the Windows packages into `.dist-36227/~ix`:
 .\.venv\Scripts\python.exe tools\mobile\build_mobile_36227.py --windows-dist .dist-36227/~ix --jobs 12
 ```
 
-`ensure_deps.py` downloads UE4-DDS-Tools v0.6.1 and astc-encoder 5.4.0 into `.mobile-deps/` and verifies their SHA-256. `build_mobile_36227.py` unpacks 2D and Model, finds every uasset containing `PF_DXT*` or `PF_BC*`, exports the **original DDS with all mips**, converts every original mip separately to ASTC (`mip_preserving_encode.py`), re-injects it, keeps non-texture assets unchanged, and writes the MobileASTC packages (2D is split automatically at 1900 MiB) plus the five shared Universal packages, `mobile_build_report.json` and `SHA256SUMS-mobile.txt` to `.dist-36227-mobile/~ix`. The script fails verification if any DXT/BC texture remains. Options: `--jobs`, `--threads`, `--block-size`, `--quality`, `--max-part-mib`, `--deps`, `--work`.
+`ensure_deps.py` downloads UE4-DDS-Tools v0.6.1 and astc-encoder 5.4.0 into `.mobile-deps/` and verifies their SHA-256. `build_mobile_36227.py` unpacks 2D and Model, finds every uasset containing `PF_DXT*` or `PF_BC*`, exports the **original DDS with all mips**, converts every original mip separately to ASTC (`mip_preserving_encode.py`), re-injects it, packs the MobileASTC packages (2D is split automatically at 1900 MiB) plus the five shared Universal packages, `mobile_build_report.json` and `SHA256SUMS-mobile.txt` to `.dist-36227-mobile/~ix`. For Model, Windows-cooked skeletal mesh/skeleton files under `Characters/`, `Props/` and `Effects/` are excluded from the mobile package; viewer DataAssets under `Blueprints/View/DataAsset/` are kept. The script fails verification if any DXT/BC texture or Windows mesh remains in the mobile Model package. Options: `--jobs`, `--threads`, `--block-size`, `--quality`, `--max-part-mib`, `--deps`, `--work`.
+
 
 ## Build
 
