@@ -4,7 +4,7 @@ These tools convert the `2D-WindowsNoEditor` and `Model-WindowsNoEditor` package
 
 The pipeline exports the original DDS data and converts every source mip separately; 2D textures stay single-mip. The five `-Universal` packages are shared unchanged with Windows.
 
-The Model package in the published mobile release also contains the Android viewer meshes and skeletons used by Android's viewer, main-interface and interaction models.
+The Model package in the published mobile release also contains the Android viewer meshes and skeleton data used by the main interface and character viewer, plus the remaining interactive-scene body meshes and skeletons. VER. 3 adds 10 interactive body meshes and their 10 skeleton pairs.
 
 ## Files
 

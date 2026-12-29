@@ -1,6 +1,6 @@
 # Snowbreak-AnitAmend
 
-[![build](https://img.shields.io/badge/build-passing-brightgreen.svg)](https://github.com/ahalpha/Snowbreak-AnitAmend/releases/latest)
+[![build](https://img.shields.io/badge/build-passing-brightgreen.svg)](https://github.com/kasumi-ko/Snowbreak-AnitAmend/releases/tag/AntiAmend-3.6.0.227-2026-12-28)
 
 尘白禁区反和谐模组
 
@@ -20,6 +20,8 @@
 ### 游戏版本 3.6.0.227（2026-12-16更新）
 
 本发布包支持3.6.0.227版本。资源映射与图鉴修正由Basic模块在运行期处理，旧版独立Riki包已弃用。Windows包包含被本次更新原地替换的资源的旧版，同时保留12月官方新增内容。
+
+**VER. 3（2026-12-30）：** 移动端Model补齐互动场景的身体网格与骨架数据，覆盖全部14个互动场景。Windows包未改动。[下载 VER. 3](https://github.com/kasumi-ko/Snowbreak-AnitAmend/releases/tag/AntiAmend-3.6.0.227-2026-12-28)。
 
 #### 安装（Windows，3.6.0.227）
 
@@ -113,7 +115,7 @@ iOS与Android使用ASTC贴图，发布包提供：
 - `Patch_Xpand_AntiAmend_Model-MobileASTC_101_P.pak`
 - `Patch_Xpand_AntiAmend_2D-MobileASTC-6x6_101_P.pak` — Android重打包专用紧凑版（6x6、单mip）
 
-6x6包用于重打包Android APK：4x4的2D包会让APK超过4 GiB的ZIP32上限，而2D贴图本身即为单mip。两个2D分卷都必须安装。移动端2D共8,740条目，Model共1,770条目；2,421个DXT/BC贴图资产全部转换为`PF_ASTC_4x4`，并保留原mip链。Model包包含Android主界面、队员欣赏与互动模型所需的鉴赏网格与骨架数据。五个`-Universal`包（Basic、House、Login、Plot、Scene）在Windows、iOS、Android共用。
+6x6包用于重打包Android APK：4x4的2D包会让APK超过4 GiB的ZIP32上限，而2D贴图本身即为单mip。两个2D分卷都必须安装。移动端2D共8,740条目，Model共1,790条目；2,421个DXT/BC贴图资产全部转换为`PF_ASTC_4x4`，并保留原mip链。Model包包含主界面、队员欣赏所需的Android旧版鉴赏网格与骨架数据，以及互动场景的身体网格与骨架；VER. 3补充10个互动身体网格及对应10组骨架。五个`-Universal`包（Basic、House、Login、Plot、Scene）在Windows、iOS、Android共用。
 
 **iOS安装（3.6.0.227）**
 

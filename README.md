@@ -1,6 +1,6 @@
 # Snowbreak-AnitAmend
 
-[![build](https://img.shields.io/badge/build-passing-brightgreen.svg)](https://github.com/ahalpha/Snowbreak-AnitAmend/releases/latest)
+[![build](https://img.shields.io/badge/build-passing-brightgreen.svg)](https://github.com/kasumi-ko/Snowbreak-AnitAmend/releases/tag/AntiAmend-3.6.0.227-2026-12-28)
 
 Snowbreak: Containment Zone anti-censorship mod
 
@@ -20,6 +20,8 @@ Snowbreak: Containment Zone anti-censorship mod
 ### Game version 3.6.0.227 (2026-12-16 update)
 
 This release supports game version 3.6.0.227. The Basic module handles the updated resource mapping and gallery fixes at runtime; the separate Riki package is retired. The Windows packages include the pre-update versions of assets replaced by the official update while keeping the official December content.
+
+**VER. 3 (2026-12-30):** the mobile Model now includes the remaining interactive-scene body meshes and skeleton data, completing all 14 interaction scenes. The Windows packages are unchanged. [Download VER. 3](https://github.com/kasumi-ko/Snowbreak-AnitAmend/releases/tag/AntiAmend-3.6.0.227-2026-12-28).
 
 #### Installation (Windows, 3.6.0.227)
 
@@ -113,7 +115,7 @@ iOS and Android use ASTC textures. The release provides:
 - `Patch_Xpand_AntiAmend_Model-MobileASTC_101_P.pak`
 - `Patch_Xpand_AntiAmend_2D-MobileASTC-6x6_101_P.pak` — compact Android-repack variant (6x6, single-mip)
 
-The 6x6 package is for repacking the Android APK: the 4x4 2D package would push the APK past the 4 GiB ZIP32 limit, and 2D textures are single-mip anyway. The two 2D parts are both required. Together with the Model package they contain 8,740 2D entries and 1,770 Model entries; all 2,421 DXT/BC texture assets are converted to `PF_ASTC_4x4`, with the original mip chains preserved. The Model package includes the viewer mesh and skeleton data required by Android's viewer, main-interface and interaction models. The five `-Universal` packages (Basic, House, Login, Plot, Scene) are shared by Windows, iOS and Android.
+The 6x6 package is for repacking the Android APK: the 4x4 2D package would push the APK past the 4 GiB ZIP32 limit, and 2D textures are single-mip anyway. The two 2D parts are both required. Together with the Model package they contain 8,740 2D entries and 1,790 Model entries; all 2,421 DXT/BC texture assets are converted to `PF_ASTC_4x4`, with the original mip chains preserved. The Model package includes the Android viewer meshes and skeleton data required by the main interface and character viewer, plus the remaining interactive-scene body meshes and skeletons; VER. 3 adds 10 interactive body meshes and 10 skeleton pairs. The five `-Universal` packages (Basic, House, Login, Plot, Scene) are shared by Windows, iOS and Android.
 
 **iOS installation (3.6.0.227)**
 
